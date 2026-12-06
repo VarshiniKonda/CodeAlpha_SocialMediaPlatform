@@ -1,0 +1,29 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+secrets/
+secrets.json
+*.pem
+*.key
+
+# Local databases and uploaded/generated files
+db.sqlite3
+*.sqlite
+*.sqlite3
+*.db
+media/
+staticfiles/
+
+# Virtual environments and Python caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Browser and test artifacts
+.playwright-mcp/
+playwright-report/
+test-results/

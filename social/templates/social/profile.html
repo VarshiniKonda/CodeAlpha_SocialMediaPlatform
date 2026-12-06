@@ -1,0 +1,27 @@
+{% extends 'social/base.html' %}
+{% block title %}{{ profile_user.username }}’s profile{% endblock %}
+{% block content %}
+<section class="profile-header">
+  <div class="avatar avatar-large">
+    {% if profile.image %}<img src="{{ profile.image.url }}" alt="{{ profile_user.username }}'s profile picture">{% else %}{{ profile_user.username|first|upper }}{% endif %}
+  </div>
+  <div class="profile-details">
+    <div class="profile-title"><div><span class="eyebrow">COMMUNITY MEMBER</span><h1>{{ profile_user.username }}</h1></div>
+      {% if user == profile_user %}<a class="button button-outline" href="{% url 'edit_profile' %}">Edit profile</a>
+      {% elif user.is_authenticated %}<form method="post" action="{% url 'toggle_follow' profile_user.username %}">{% csrf_token %}<button class="button {% if is_following %}button-outline{% endif %}" type="submit">{% if is_following %}Following{% else %}＋ Follow{% endif %}</button></form>{% endif %}
+    </div>
+    {% if profile.bio %}<p class="profile-bio">{{ profile.bio|linebreaksbr }}</p>{% endif %}
+    <div class="profile-stats">
+      <span><strong>{{ profile_user.posts.count }}</strong> posts</span>
+      <a href="{% url 'follow_list' profile_user.username 'followers' %}"><strong>{{ follower_count }}</strong> followers</a>
+      <a href="{% url 'follow_list' profile_user.username 'following' %}"><strong>{{ following_count }}</strong> following</a>
+    </div>
+    <p class="joined-date">Gathering since {{ profile.joined_at|date:"F Y" }}</p>
+  </div>
+</section>
+<section class="profile-posts">
+  <div class="section-heading"><div><span class="eyebrow">SHARED MOMENTS</span><h2>Posts</h2></div></div>
+  {% for post in posts %}{% include 'social/_post_card.html' with post=post %}
+  {% empty %}<div class="empty-state"><div class="empty-icon">✦</div><h2>No posts just yet.</h2><p>When {{ profile_user.username }} shares, you’ll find it here.</p>{% if user == profile_user %}<a class="button" href="{% url 'create_post' %}">Share your first post</a>{% endif %}</div>{% endfor %}
+</section>
+{% endblock %}

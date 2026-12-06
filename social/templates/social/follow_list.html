@@ -1,0 +1,16 @@
+{% extends 'social/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="people-page">
+  <a class="back-link" href="{% url 'profile' profile_user.username %}">← Back to profile</a>
+  <span class="eyebrow">GATHER COMMUNITY</span><h1>{{ title }}</h1>
+  <div class="people-list">
+    {% for person in users %}
+      <a class="person-row" href="{% url 'profile' person.username %}">
+        <span class="avatar avatar-small">{% if person.profile.image %}<img src="{{ person.profile.image.url }}" alt="">{% else %}{{ person.username|first|upper }}{% endif %}</span>
+        <span><strong>{{ person.username }}</strong><small>View profile</small></span><span class="person-arrow">→</span>
+      </a>
+    {% empty %}<div class="empty-state"><h2>No one here yet.</h2><p>This list will grow as people connect.</p></div>{% endfor %}
+  </div>
+</section>
+{% endblock %}

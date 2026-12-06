@@ -1,0 +1,14 @@
+{% extends 'social/base.html' %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<section class="form-card">
+  <span class="eyebrow">MAKE IT YOURS</span><h1>Edit your profile</h1><p class="form-intro">Let people know a little about you.</p>
+  <form method="post" enctype="multipart/form-data" class="stack-form">{% csrf_token %}
+    {% for field in user_form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    {% if user_form.non_field_errors %}<div class="form-errors">{{ user_form.non_field_errors }}</div>{% endif %}
+    {% for field in profile_form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    {% if profile_form.non_field_errors %}<div class="form-errors">{{ profile_form.non_field_errors }}</div>{% endif %}
+    <div class="form-actions"><button class="button" type="submit">Save changes</button><a class="button button-outline" href="{% url 'profile' user.username %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

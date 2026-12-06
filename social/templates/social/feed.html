@@ -1,0 +1,31 @@
+{% extends 'social/base.html' %}
+{% block title %}Your feed{% endblock %}
+{% block content %}
+<div class="layout-grid">
+  <aside class="welcome-panel">
+    <span class="eyebrow">YOUR COMMUNITY</span>
+    <h1>Good things happen when we gather.</h1>
+    <p>Catch up with people, share a moment, and make room for a little inspiration.</p>
+    {% if user.is_authenticated %}
+      <a class="button button-wide" href="{% url 'create_post' %}">Share an update <span>＋</span></a>
+      <a class="profile-shortcut" href="{% url 'profile' user.username %}">Visit your profile <span>→</span></a>
+    {% else %}
+      <a class="button button-wide" href="{% url 'register' %}">Find your people <span>→</span></a>
+      <p class="small-note">Already a member? <a href="{% url 'login' %}">Log in</a></p>
+    {% endif %}
+    <div class="side-note"><span>✦</span><p>A kind word or a shared moment can brighten someone's whole day.</p></div>
+  </aside>
+  <section class="feed-column">
+    <div class="section-heading"><div><span class="eyebrow">THE LATEST</span><h2>Your feed</h2></div>
+      {% if user.is_authenticated %}<a class="button button-small" href="{% url 'create_post' %}">＋ New post</a>{% endif %}
+    </div>
+    {% for post in posts %}
+      {% include 'social/_post_card.html' with post=post %}
+    {% empty %}
+      <div class="empty-state"><div class="empty-icon">✦</div><h2>It’s quiet here (for now).</h2><p>Be the first to share something with your community.</p>
+        {% if user.is_authenticated %}<a class="button" href="{% url 'create_post' %}">Create a post</a>{% else %}<a class="button" href="{% url 'register' %}">Join Gather</a>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

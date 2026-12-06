@@ -1,0 +1,14 @@
+{% extends 'social/base.html' %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<section class="form-card auth-card">
+  <span class="eyebrow">WELCOME BACK</span><h1>Log in to Gather</h1><p class="form-intro">Pick up where your community left off.</p>
+  <form method="post" class="stack-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="button button-wide" type="submit">Log in</button>
+  </form>
+  <p class="form-switch">New to Gather? <a href="{% url 'register' %}">Create an account</a></p>
+</section>
+{% endblock %}
