@@ -6,7 +6,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -189,7 +189,17 @@ class PostTests(TemporaryMediaMixin, TestCase):
             self.client.post(reverse('delete_post', args=[self.post.pk])).status_code,
             404,
         )
+        self.assertTrue(Post.objects.filter(pk=self.post.pk).exists())
+        self.assertNotContains(
+            self.client.get(reverse('profile', args=['author'])),
+            reverse('delete_post', args=[self.post.pk]),
+        )
+
         self.client.force_login(self.author)
+        self.assertContains(
+            self.client.get(reverse('profile', args=['author'])),
+            reverse('delete_post', args=[self.post.pk]),
+        )
         response = self.client.post(
             reverse('edit_post', args=[self.post.pk]),
             {'content': 'Updated post'},
@@ -197,9 +207,31 @@ class PostTests(TemporaryMediaMixin, TestCase):
         self.assertRedirects(response, reverse('profile', args=['author']))
         self.post.refresh_from_db()
         self.assertEqual(self.post.content, 'Updated post')
-        response = self.client.post(reverse('delete_post', args=[self.post.pk]))
+        response = self.client.post(reverse('delete_post', args=[self.post.pk]), follow=True)
         self.assertRedirects(response, reverse('profile', args=['author']))
+        self.assertContains(response, 'Your post has been deleted.')
         self.assertFalse(Post.objects.filter(pk=self.post.pk).exists())
+
+    def test_post_delete_returns_404_for_missing_or_malformed_ids(self):
+        self.client.force_login(self.author)
+        self.assertEqual(
+            self.client.post(reverse('delete_post', args=[self.post.pk + 1000])).status_code,
+            404,
+        )
+        self.assertEqual(self.client.post('/posts/not-an-id/delete/').status_code, 404)
+        self.assertTrue(Post.objects.filter(pk=self.post.pk).exists())
+
+    def test_post_delete_rejects_get_requests(self):
+        self.client.force_login(self.author)
+        self.assertEqual(self.client.get(reverse('delete_post', args=[self.post.pk])).status_code, 405)
+        self.assertTrue(Post.objects.filter(pk=self.post.pk).exists())
+
+    def test_post_delete_requires_csrf(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.author)
+        response = client.post(reverse('delete_post', args=[self.post.pk]))
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Post.objects.filter(pk=self.post.pk).exists())
 
     def test_post_image_rejects_files_over_size_limit(self):
         oversized = SimpleUploadedFile('large.png', b'x' * (5 * 1024 * 1024 + 1))
@@ -255,11 +287,37 @@ class InteractionTests(TemporaryMediaMixin, TestCase):
         )
         self.assertRedirects(response, reverse('feed'))
         comment = Comment.objects.get(post=self.post)
+        self.assertContains(
+            self.client.get(reverse('feed')),
+            reverse('delete_comment', args=[comment.pk]),
+        )
         self.client.force_login(self.third)
         self.assertEqual(self.client.post(reverse('delete_comment', args=[comment.pk])).status_code, 404)
+        self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())
+        self.assertNotContains(
+            self.client.get(reverse('feed')),
+            reverse('delete_comment', args=[comment.pk]),
+        )
         self.client.force_login(self.member)
-        self.client.post(reverse('delete_comment', args=[comment.pk]))
+        self.assertEqual(self.client.get(reverse('delete_comment', args=[comment.pk])).status_code, 405)
+        response = self.client.post(reverse('delete_comment', args=[comment.pk]), follow=True)
+        self.assertRedirects(response, reverse('feed'))
+        self.assertContains(response, 'Your comment has been deleted.')
         self.assertFalse(Comment.objects.filter(pk=comment.pk).exists())
+        self.assertEqual(self.client.post(reverse('delete_comment', args=[comment.pk])).status_code, 404)
+        self.assertEqual(self.client.post('/comments/not-an-id/delete/').status_code, 404)
+
+    def test_comment_delete_requires_csrf(self):
+        comment = Comment.objects.create(
+            post=self.post,
+            author=self.member,
+            content='Keep this comment.',
+        )
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.member)
+        response = client.post(reverse('delete_comment', args=[comment.pk]))
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())
 
     def test_follow_counts_toggle_and_lists(self):
         self.client.force_login(self.member)
