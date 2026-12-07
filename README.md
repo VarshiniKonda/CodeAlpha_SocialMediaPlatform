@@ -104,29 +104,6 @@ Screenshots are optional and have not been included. If you add them later, plac
 
 The development server serves uploaded media locally with SQLite and `DEBUG=True` by default. These defaults are for local development only.
 
-### Production configuration reference
-
-The project does not deploy itself or load `.env` files. For a production environment, provide these environment variables to the process before starting Django:
-
-- `DJANGO_SECRET_KEY`: a newly generated, private Django secret key.
-- `DJANGO_DEBUG=False`: disables debug mode; production settings will not start without the secret key and allowed hosts.
-- `DJANGO_ALLOWED_HOSTS`: comma-separated hostnames for the deployment.
-- `DJANGO_SECURE_HSTS_SECONDS`: optional HSTS duration in seconds; defaults to one year when debug is disabled. Use HSTS only when the site is permanently served over HTTPS.
-- `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS` and `DJANGO_SECURE_HSTS_PRELOAD`: optional HSTS flags. Enable them only after confirming every affected hostname is permanently served over HTTPS.
-
-When `DJANGO_DEBUG=False`, HTTPS redirects and secure session/CSRF cookies are enabled. Configure a production web server and dedicated static/media storage separately; this project has not been deployed.
-
-For example, in PowerShell, generate a fresh key and set the variables for the current shell:
-
-```powershell
-$env:DJANGO_SECRET_KEY = (python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
-$env:DJANGO_DEBUG = "False"
-$env:DJANGO_ALLOWED_HOSTS = "example.com"
-$env:DJANGO_SECURE_HSTS_SECONDS = "31536000"
-```
-
-`.env.example` documents the variable names only. It contains a placeholder, not a usable secret, and is not automatically loaded by Django.
-
 ## Run tests
 
 Run the complete Django test suite:
