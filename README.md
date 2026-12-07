@@ -65,10 +65,6 @@ CodeAlpha_SocialMediaPlatform/
 └── README.md
 ```
 
-## Screenshots
-
-Screenshots are optional and have not been included. If you add them later, place the images in a `screenshots/` directory and link them here.
-
 ## Installation on Windows
 
 1. Install Python 3.10 or later and open PowerShell in the project folder.
