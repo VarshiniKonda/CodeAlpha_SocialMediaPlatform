@@ -100,28 +100,6 @@ CodeAlpha_SocialMediaPlatform/
 
 The development server serves uploaded media locally with SQLite and `DEBUG=True` by default. These defaults are for local development only.
 
-## Run tests
-
-Run the complete Django test suite:
-
-```powershell
-python manage.py test
-```
-
-Useful project checks:
-
-```powershell
-python manage.py check
-python manage.py makemigrations --check --dry-run
-```
-
-Static assets are served by Django's development server and can be verified with:
-
-```powershell
-python manage.py findstatic social/css/styles.css
-python manage.py collectstatic --noinput
-```
-
 ## Important limitations
 
 - This project is intended for learning and local development, not as-is for production deployment.
